@@ -1,6 +1,8 @@
 import Fastify, { FastifyInstance } from "fastify";
 import { uptime } from "node:process";
 import userRoutes from "./routes/users";
+import authPlugin from "./plugins/auth";
+import crudRoutes from "./routes/crud";
 
 export async function buildApp(opts = {}): Promise<FastifyInstance> {
   const app = Fastify({
@@ -10,6 +12,9 @@ export async function buildApp(opts = {}): Promise<FastifyInstance> {
       redact: ["req.headers.authorization"],
     },
   });
+
+  // plugins
+  await app.register(authPlugin);
 
   app.get("/", async () => {
     return { message: "Welcome to the service!" };
@@ -33,6 +38,7 @@ export async function buildApp(opts = {}): Promise<FastifyInstance> {
 
   // routes
   await app.register(userRoutes, { prefix: "/users" });
+  await app.register(crudRoutes, { prefix: "/api/v1/db" });
 
   return app;
 }
